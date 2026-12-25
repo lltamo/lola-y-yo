@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lola y Yo — Animación Interactiva</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      background: #14161f;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 16 / 11;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.14);
+      background: #eef1f5;
+    }
+    svg { width: 100%; height: 100%; display: block; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2b3042;
+      color: #fff;
+    }
+    button.active { background: #ff5c8a; color: #fff; }
+    button.scene { background: #1e293b; border: 1px solid #475569; }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <svg id="scene" viewBox="0 0 320 220" shape-rendering="crispEdges" aria-label="Animación interactiva">
+      <rect id="sky" x="0" y="0" width="320" height="175" fill="#dfe8f5" />
+      <rect x="0" y="175" width="320" height="45" fill="#cbd5e1" />
+      <g id="hearts"></g>
+
+      <g id="couple" transform="translate(160, 125)">
+        <g id="boy" transform="translate(-34, 0)">
+          <g id="boy-legs">
+            <rect x="-12" y="24" width="10" height="24" fill="#27272a" />
+            <rect x="2" y="24" width="10" height="24" fill="#27272a" />
+            <rect x="-13" y="45" width="12" height="6" fill="#f8fafc" />
+            <rect x="1" y="45" width="12" height="6" fill="#f8fafc" />
+          </g>
+          <g id="boy-arm-l" transform="translate(-16, 4)">
+            <rect x="-6" y="0" width="6" height="22" fill="#18181b" />
+            <rect x="-6" y="20" width="6" height="6" fill="#5c3d2e" />
+          </g>
+          <g id="boy-arm-r" transform="translate(16, 4)">
+            <rect x="0" y="0" width="6" height="22" fill="#18181b" />
+            <rect x="0" y="20" width="6" height="6" fill="#5c3d2e" />
+          </g>
+          <g id="boy-torso">
+            <rect x="-15" y="0" width="30" height="26" rx="3" fill="#18181b" />
+            <rect x="-13" y="2" width="4" height="22" fill="#f8fafc" />
+            <rect x="9" y="2" width="4" height="22" fill="#f8fafc" />
+            <path d="M-5 2 L0 12 L5 2" fill="none" stroke="#facc15" stroke-width="2" />
+            <rect x="-2" y="12" width="4" height="5" fill="#facc15" />
+          </g>
+          <g id="boy-head" transform="translate(0, -18)">
+            <rect x="-18" y="-22" width="36" height="36" rx="6" fill="#5c3d2e" />
+            <rect x="-19" y="-28" width="38" height="14" rx="6" fill="#f8fafc" />
+            <rect x="-16" y="-16" width="32" height="6" fill="#1c1917" />
+            <g id="boy-eyes">
+              <rect x="-11" y="-6" width="6" height="5" fill="#1c1917" />
+              <rect x="5" y="-6" width="6" height="5" fill="#1c1917" />
+            </g>
+            <rect x="-3" y="3" width="6" height="2" fill="#3f271d" />
+            <rect x="18" y="-6" width="3" height="7" fill="#eab308" />
+          </g>
+        </g>
+
+        <g id="girl" transform="translate(34, 0)">
+          <g id="girl-hair-back">
+            <rect x="-22" y="-42" width="44" height="86" rx="12" fill="#5a262c" />
+          </g>
+          <g id="girl-legs">
+            <rect x="-11" y="24" width="9" height="24" fill="#93c5fd" />
+            <rect x="2" y="24" width="9" height="24" fill="#93c5fd" />
+            <rect x="-12" y="45" width="11" height="6" fill="#f8fafc" />
+            <rect x="1" y="45" width="11" height="6" fill="#f8fafc" />
+          </g>
+          <g id="girl-arm-l" transform="translate(-15, 4)">
+            <rect x="-6" y="0" width="6" height="22" fill="#e8b89a" />
+          </g>
+          <g id="girl-arm-r" transform="translate(15, 4)">
+            <rect x="0" y="0" width="6" height="22" fill="#e8b89a" />
+          </g>
+          <g id="girl-torso">
+            <rect x="-14" y="0" width="28" height="26" rx="3" fill="#f5d0c5" />
+            <path d="M-5 0 L0 10 L5 0" fill="none" stroke="#facc15" stroke-width="2" />
+          </g>
+          <g id="girl-head" transform="translate(0, -18)">
+            <rect x="-17" y="-22" width="34" height="35" rx="6" fill="#e8b89a" />
+            <rect x="-18" y="-34" width="36" height="16" rx="8" fill="#5a262c" />
+            <rect x="-13" y="-12" width="6" height="3" fill="#451a1f" />
+            <rect x="7" y="-12" width="6" height="3" fill="#451a1f" />
+            <g id="girl-eyes">
+              <rect x="-12" y="-6" width="6" height="5" fill="#292524" />
+              <rect x="6" y="-6" width="6" height="5" fill="#292524" />
+            </g>
+            <rect x="-14" y="0" width="5" height="3" fill="#fda4af" />
+            <rect x="9" y="0" width="5" height="3" fill="#fda4af" />
+            <rect x="-3" y="4" width="6" height="2" fill="#b4695a" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button class="active" data-mode="idle">Reposo</button>
+    <button data-mode="hold">Agarrarse la manito</button>
+    <button data-mode="hug">Abrazarse</button>
+    <button data-mode="kiss">Besarse</button>
+    <button class="scene" data-sky="#dfe8f5">Día</button>
+    <button class="scene" data-sky="#fdba74">Atardecer</button>
+    <button class="scene" data-sky="#0f172a">Noche</button>
+  </div>
+
+  <script>
+    const modes = {
+      idle: { bx: -34, gx: 34, bHead: 0, gHead: 0, bArmL: 0, bArmR: 0, gArmL: 0, gArmR: 0, closed: false },
+      hold: { bx: -24, gx: 24, bHead: -4, gHead: 4, bArmL: 0, bArmR: -42, gArmL: 42, gArmR: 0, closed: false },
+      hug:  { bx: -14, gx: 14, bHead: -8, gHead: 8, bArmL: 35, bArmR: -75, gArmL: 75, gArmR: -35, closed: true },
+      kiss: { bx: -11, gx: 11, bHead: 10, gHead: -10, bArmL: 10, bArmR: -30, gArmL: 30, gArmR: -10, closed: true }
+    };
+    let current = { ...modes.idle };
+    let target = modes.idle;
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    const boy = document.getElementById("boy");
+    const girl = document.getElementById("girl");
+    const boyHead = document.getElementById("boy-head");
+    const girlHead = document.getElementById("girl-head");
+    const bArmL = document.getElementById("boy-arm-l");
+    const bArmR = document.getElementById("boy-arm-r");
+    const gArmL = document.getElementById("girl-arm-l");
+    const gArmR = document.getElementById("girl-arm-r");
+    const boyEyes = document.getElementById("boy-eyes");
+    const girlEyes = document.getElementById("girl-eyes");
+    const hearts = document.getElementById("hearts");
+    const sky = document.getElementById("sky");
+
+    document.querySelectorAll("button[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button[data-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        target = modes[btn.dataset.mode];
+        spawnHeart();
+      });
+    });
+
+    document.querySelectorAll("button.scene").forEach(btn => {
+      btn.addEventListener("click", () => { sky.setAttribute("fill", btn.dataset.sky); });
+    });
+
+    function spawnHeart() {
+      const h = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      h.textContent = "♥";
+      h.setAttribute("x", 154 + (Math.random() * 24 - 12));
+      h.setAttribute("y", 72);
+      h.setAttribute("fill", "#ff5c8a");
+      h.setAttribute("font-size", "16");
+      hearts.appendChild(h);
+      let y = 72, op = 1;
+      const step = () => {
+        y -= 1.2; op -= 0.025;
+        h.setAttribute("y", y); h.setAttribute("opacity", Math.max(0, op));
+        if (op > 0) requestAnimationFrame(step); else h.remove();
+      };
+      requestAnimationFrame(step);
+    }
+
+    function loop(t) {
+      const bob = Math.sin(t / 320) * 2;
+      current.bx = lerp(current.bx, target.bx, 0.12);
+      current.gx = lerp(current.gx, target.gx, 0.12);
+      current.bHead = lerp(current.bHead, target.bHead, 0.12);
+      current.gHead = lerp(current.gHead, target.gHead, 0.12);
+      current.bArmL = lerp(current.bArmL, target.bArmL, 0.12);
+      current.bArmR = lerp(current.bArmR, target.bArmR, 0.12);
+      current.gArmL = lerp(current.gArmL, target.gArmL, 0.12);
+      current.gArmR = lerp(current.gArmR, target.gArmR, 0.12);
+
+      boy.setAttribute("transform", `translate(${current.bx.toFixed(1)}, ${bob.toFixed(1)})`);
+      girl.setAttribute("transform", `translate(${current.gx.toFixed(1)}, ${(-bob).toFixed(1)})`);
+      boyHead.setAttribute("transform", `translate(0, -18) rotate(${current.bHead.toFixed(1)} 0 0)`);
+      girlHead.setAttribute("transform", `translate(0, -18) rotate(${current.gHead.toFixed(1)} 0 0)`);
+      bArmL.setAttribute("transform", `translate(-16, 4) rotate(${current.bArmL.toFixed(1)} 6 0)`);
+      bArmR.setAttribute("transform", `translate(16, 4) rotate(${current.bArmR.toFixed(1)} 0 0)`);
+      gArmL.setAttribute("transform", `translate(-15, 4) rotate(${current.gArmL.toFixed(1)} 6 0)`);
+      gArmR.setAttribute("transform", `translate(15, 4) rotate(${current.gArmR.toFixed(1)} 0 0)`);
+
+      const eyeH = target.closed ? "1.5" : "5";
+      boyEyes.querySelectorAll("rect").forEach(r => r.setAttribute("height", eyeH));
+      girlEyes.querySelectorAll("rect").forEach(r => r.setAttribute("height", eyeH));
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
