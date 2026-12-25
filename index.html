@@ -1,225 +1,718 @@
-<!doctype html>
+```html
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lola y Yo — Animación Interactiva</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Love ♥</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg-a: #ffeef4;
+      --bg-b: #fde6c4;
+      --sky-top: #cfefff;
+      --sky-bot: #fef6ff;
+      --cloud: #ffffff;
+      --ground-top: #f7cfd9;
+      --ground-bot: #efb3c3;
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --panel-border: #f3c6d3;
+      --text: #3d2329;
+      --muted: #7a525c;
+      --accent: #e64980;
+      --accent-dark: #c2255c;
+      --shadow: rgba(120, 40, 60, 0.16);
+    }
+
+    body[data-theme="sunset"] {
+      --bg-a: #ffd8a8;
+      --bg-b: #f783ac;
+      --sky-top: #ff9e7d;
+      --sky-bot: #ffe0a3;
+      --cloud: #ffe8d6;
+      --ground-top: #f6b2c6;
+      --ground-bot: #e38ea8;
+      --panel-bg: rgba(255, 244, 238, 0.94);
+      --panel-border: #f6b28f;
+      --text: #3f1d14;
+      --muted: #8c4a32;
+      --accent: #f76707;
+      --accent-dark: #d9480f;
+      --shadow: rgba(110, 40, 20, 0.18);
+    }
+
+    body[data-theme="night"] {
+      --bg-a: #161734;
+      --bg-b: #3b1f5e;
+      --sky-top: #18193d;
+      --sky-bot: #3c2261;
+      --cloud: #5a4685;
+      --ground-top: #2f285c;
+      --ground-bot: #211c45;
+      --panel-bg: rgba(30, 26, 62, 0.94);
+      --panel-border: #6d5b9e;
+      --text: #fdf2f8;
+      --muted: #d8c7f5;
+      --accent: #f06595;
+      --accent-dark: #c2255c;
+      --shadow: rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      font-family: ui-rounded, "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-a) 0%, var(--bg-b) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.25);
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 320 / 220;
+      border-radius: 18px;
+      border: 2px solid var(--panel-border);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.35s ease;
+    }
+
+    #scene {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .btn-action {
+      border: 2px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.9);
+      color: #4a2430;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 16px;
-      background: #14161f;
-      color: #f3f4f6;
-      font-family: system-ui, -apple-system, sans-serif;
+      gap: 3px;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
-    .stage-wrap {
-      width: 100%;
-      max-width: 640px;
-      aspect-ratio: 16 / 11;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.14);
-      background: #eef1f5;
+
+    .btn-action:active {
+      transform: scale(0.96);
     }
-    svg { width: 100%; height: 100%; display: block; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
+
+    .btn-action.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
     }
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-weight: 600;
+
+    .theme-btn {
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
-      background: #2b3042;
-      color: #fff;
+      background: transparent;
+      color: var(--muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
-    button.active { background: #ff5c8a; color: #fff; }
-    button.scene { background: #1e293b; border: 1px solid #475569; }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    #stars { opacity: 0; transition: opacity 0.35s ease; }
+    body[data-theme="night"] #stars { opacity: 1; }
+    #clouds { opacity: 0.92; transition: opacity 0.35s ease; }
+    body[data-theme="night"] #clouds { opacity: 0.22; }
   </style>
 </head>
-<body>
-  <div class="stage-wrap">
-    <svg id="scene" viewBox="0 0 320 220" shape-rendering="crispEdges" aria-label="Animación interactiva">
-      <rect id="sky" x="0" y="0" width="320" height="175" fill="#dfe8f5" />
-      <rect x="0" y="175" width="320" height="45" fill="#cbd5e1" />
-      <g id="hearts"></g>
+<body data-theme="day">
 
-      <g id="couple" transform="translate(160, 125)">
-        <g id="boy" transform="translate(-34, 0)">
+  <main class="card">
+    <header class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold leading-tight">Pixel Love <span style="color:var(--accent)">♥</span></h1>
+        <p id="status-text" class="text-[11px] sm:text-xs font-semibold" style="color:var(--muted)">Reposo • Centrados en pantalla</p>
+      </div>
+
+      <div class="flex items-center gap-1 p-1 rounded-xl border" style="border-color:var(--panel-border); background:rgba(255,255,255,0.2);">
+        <button type="button" class="theme-btn active" data-theme-btn="day">Día</button>
+        <button type="button" class="theme-btn" data-theme-btn="sunset">Atardecer</button>
+        <button type="button" class="theme-btn" data-theme-btn="night">Noche</button>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Escenario interactivo pixel-art">
+      <svg id="scene" viewBox="0 0 320 220" width="100%" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+        <!-- Nubes pixel-art (Día / Atardecer) -->
+        <g id="clouds" fill="var(--cloud)">
+          <g transform="translate(36, 26)">
+            <rect x="6" y="0" width="18" height="4"/>
+            <rect x="2" y="4" width="28" height="4"/>
+            <rect x="0" y="8" width="34" height="6"/>
+          </g>
+          <g transform="translate(230, 34)">
+            <rect x="8" y="0" width="16" height="4"/>
+            <rect x="2" y="4" width="28" height="4"/>
+            <rect x="0" y="8" width="36" height="6"/>
+          </g>
+          <g transform="translate(136, 18)">
+            <rect x="6" y="0" width="14" height="3"/>
+            <rect x="0" y="3" width="26" height="5"/>
+          </g>
+        </g>
+
+        <!-- Estrellas pixel-art (Noche) -->
+        <g id="stars">
+          <rect x="28" y="22" width="3" height="3" fill="#fef08a"/>
+          <rect x="74" y="44" width="2" height="2" fill="#ffffff"/>
+          <rect x="116" y="20" width="3" height="3" fill="#fde047"/>
+          <rect x="206" y="24" width="2" height="2" fill="#ffffff"/>
+          <rect x="256" y="40" width="3" height="3" fill="#fef08a"/>
+          <rect x="292" y="22" width="2" height="2" fill="#ffffff"/>
+          <rect x="160" y="30" width="2" height="2" fill="#fef9c3"/>
+        </g>
+
+        <!-- Suelo pixel-art en y = 186 -->
+        <rect x="0" y="186" width="320" height="34" fill="var(--ground-top)"/>
+        <rect x="0" y="198" width="320" height="22" fill="var(--ground-bot)"/>
+        <rect x="0" y="184" width="320" height="2" fill="rgba(255,255,255,0.5)"/>
+        <!-- Detalles pixel-art en el suelo -->
+        <rect x="24" y="192" width="6" height="2" fill="rgba(255,255,255,0.35)"/>
+        <rect x="86" y="204" width="8" height="2" fill="rgba(255,255,255,0.28)"/>
+        <rect x="218" y="193" width="6" height="2" fill="rgba(255,255,255,0.35)"/>
+        <rect x="272" y="206" width="10" height="2" fill="rgba(255,255,255,0.28)"/>
+
+        <!-- Sombras en el suelo (controladas por JS) -->
+        <rect id="boy-shadow" x="104" y="184" width="40" height="4" fill="var(--shadow)"/>
+        <rect id="girl-shadow" x="176" y="184" width="40" height="4" fill="var(--shadow)"/>
+
+        <!-- ==================== CHICO (origen local: pies en x=0, y=0) ==================== -->
+        <g id="boy-group" transform="translate(124, 186)">
+          <!-- Piernas: pantalón deportivo negro con franjas blancas + zapatillas blancas con suela gris -->
           <g id="boy-legs">
-            <rect x="-12" y="24" width="10" height="24" fill="#27272a" />
-            <rect x="2" y="24" width="10" height="24" fill="#27272a" />
-            <rect x="-13" y="45" width="12" height="6" fill="#f8fafc" />
-            <rect x="1" y="45" width="12" height="6" fill="#f8fafc" />
+            <rect x="-11" y="-26" width="22" height="20" fill="#232329"/>
+            <rect x="-1" y="-21" width="2" height="15" fill="#121216"/>
+            <rect x="-11" y="-26" width="2" height="20" fill="#f8fafc"/>
+            <rect x="9" y="-26" width="2" height="20" fill="#f8fafc"/>
+            <!-- Zapatillas -->
+            <rect x="-13" y="-6" width="12" height="6" fill="#9ca3af"/>
+            <rect x="-12" y="-6" width="10" height="4" fill="#ffffff"/>
+            <rect x="1" y="-6" width="12" height="6" fill="#9ca3af"/>
+            <rect x="2" y="-6" width="10" height="4" fill="#ffffff"/>
           </g>
-          <g id="boy-arm-l" transform="translate(-16, 4)">
-            <rect x="-6" y="0" width="6" height="22" fill="#18181b" />
-            <rect x="-6" y="20" width="6" height="6" fill="#5c3d2e" />
-          </g>
-          <g id="boy-arm-r" transform="translate(16, 4)">
-            <rect x="0" y="0" width="6" height="22" fill="#18181b" />
-            <rect x="0" y="20" width="6" height="6" fill="#5c3d2e" />
-          </g>
+
+          <!-- Torso: chaqueta/polerón azul marino con cadena dorada y cruz -->
           <g id="boy-torso">
-            <rect x="-15" y="0" width="30" height="26" rx="3" fill="#18181b" />
-            <rect x="-13" y="2" width="4" height="22" fill="#f8fafc" />
-            <rect x="9" y="2" width="4" height="22" fill="#f8fafc" />
-            <path d="M-5 2 L0 12 L5 2" fill="none" stroke="#facc15" stroke-width="2" />
-            <rect x="-2" y="12" width="4" height="5" fill="#facc15" />
+            <rect x="-13" y="-48" width="26" height="23" fill="#1d2b4f"/>
+            <rect x="-1" y="-48" width="2" height="23" fill="#121b33"/>
+            <rect x="-7" y="-48" width="14" height="3" fill="#cbd5e1"/>
+            <!-- Detalles blancos de bolsillos -->
+            <rect x="-11" y="-34" width="2" height="6" fill="#f8fafc"/>
+            <rect x="9" y="-34" width="2" height="6" fill="#f8fafc"/>
+            <!-- Cadena dorada con cruz -->
+            <rect x="-5" y="-48" width="2" height="8" fill="#facc15"/>
+            <rect x="3" y="-48" width="2" height="8" fill="#facc15"/>
+            <rect x="-4" y="-40" width="8" height="2" fill="#facc15"/>
+            <rect x="-1" y="-38" width="2" height="6" fill="#fde047"/>
+            <rect x="-3" y="-36" width="6" height="2" fill="#fde047"/>
           </g>
-          <g id="boy-head" transform="translate(0, -18)">
-            <rect x="-18" y="-22" width="36" height="36" rx="6" fill="#5c3d2e" />
-            <rect x="-19" y="-28" width="38" height="14" rx="6" fill="#f8fafc" />
-            <rect x="-16" y="-16" width="32" height="6" fill="#1c1917" />
-            <g id="boy-eyes">
-              <rect x="-11" y="-6" width="6" height="5" fill="#1c1917" />
-              <rect x="5" y="-6" width="6" height="5" fill="#1c1917" />
+
+          <!-- Brazo izquierdo (externo) -->
+          <g id="boy-arm-l">
+            <rect x="-18" y="-46" width="6" height="19" fill="#1d2b4f"/>
+            <rect x="-16" y="-46" width="2" height="18" fill="#f8fafc"/>
+            <rect x="-18" y="-27" width="6" height="5" fill="#b0826c"/>
+          </g>
+
+          <!-- Brazo derecho (interno, hacia el centro) -->
+          <g id="boy-arm-r">
+            <rect x="12" y="-46" width="6" height="19" fill="#1d2b4f"/>
+            <rect x="14" y="-46" width="2" height="18" fill="#f8fafc"/>
+            <rect x="12" y="-27" width="6" height="5" fill="#b0826c"/>
+          </g>
+
+          <!-- Cabeza -->
+          <g id="boy-head">
+            <!-- Orejas + dos aretes dorados en oreja derecha (lado derecho) -->
+            <rect x="-19" y="-65" width="4" height="6" fill="#a0725d"/>
+            <rect x="15" y="-65" width="4" height="6" fill="#a0725d"/>
+            <rect x="18" y="-64" width="2" height="2" fill="#facc15"/>
+            <rect x="18" y="-61" width="2" height="2" fill="#eab308"/>
+
+            <!-- Rostro piel morena clara -->
+            <rect x="-16" y="-76" width="32" height="28" fill="#b0826c"/>
+            <rect x="-14" y="-50" width="28" height="2" fill="#946853"/>
+
+            <!-- Rubor -->
+            <g id="boy-blush" opacity="0.2">
+              <rect x="-14" y="-59" width="6" height="3" fill="#f472b6"/>
+              <rect x="8" y="-59" width="6" height="3" fill="#f472b6"/>
             </g>
-            <rect x="-3" y="3" width="6" height="2" fill="#3f271d" />
-            <rect x="18" y="-6" width="3" height="7" fill="#eab308" />
+
+            <!-- Ojos abiertos -->
+            <g id="boy-eyes-open" opacity="1">
+              <rect x="-12" y="-66" width="8" height="6" fill="#ffffff"/>
+              <rect x="-10" y="-66" width="6" height="6" fill="#5b3a29"/>
+              <rect x="-10" y="-66" width="2" height="2" fill="#ffffff"/>
+              <rect x="-12" y="-67" width="8" height="2" fill="#23140e"/>
+
+              <rect x="4" y="-66" width="8" height="6" fill="#ffffff"/>
+              <rect x="4" y="-66" width="6" height="6" fill="#5b3a29"/>
+              <rect x="4" y="-66" width="2" height="2" fill="#ffffff"/>
+              <rect x="4" y="-67" width="8" height="2" fill="#23140e"/>
+            </g>
+            <!-- Ojos parpadeo -->
+            <g id="boy-eyes-blink" opacity="0">
+              <rect x="-12" y="-63" width="8" height="2" fill="#23140e"/>
+              <rect x="4" y="-63" width="8" height="2" fill="#23140e"/>
+            </g>
+            <!-- Ojos felices -->
+            <g id="boy-eyes-happy" opacity="0">
+              <rect x="-12" y="-64" width="8" height="2" fill="#23140e"/>
+              <rect x="-10" y="-66" width="4" height="2" fill="#23140e"/>
+              <rect x="4" y="-64" width="8" height="2" fill="#23140e"/>
+              <rect x="6" y="-66" width="4" height="2" fill="#23140e"/>
+            </g>
+
+            <!-- Boquita -->
+            <rect x="-2" y="-55" width="4" height="2" fill="#7c4f3d"/>
+
+            <!-- Cabello rizado negro/marrón oscuro saliendo por los lados -->
+            <rect x="-19" y="-77" width="38" height="6" fill="#221917"/>
+            <rect x="-21" y="-73" width="5" height="7" fill="#221917"/>
+            <rect x="-19" y="-67" width="3" height="3" fill="#221917"/>
+            <rect x="16" y="-73" width="5" height="7" fill="#221917"/>
+            <rect x="16" y="-67" width="3" height="3" fill="#221917"/>
+
+            <!-- Gorra blanca redondeada -->
+            <rect x="-17" y="-89" width="34" height="12" fill="#ffffff"/>
+            <rect x="-14" y="-93" width="28" height="4" fill="#ffffff"/>
+            <rect x="-18" y="-89" width="1" height="12" fill="#1f2937"/>
+            <rect x="17" y="-89" width="1" height="12" fill="#1f2937"/>
+            <rect x="-14" y="-94" width="28" height="1" fill="#1f2937"/>
+            <rect x="-18" y="-77" width="36" height="2" fill="#cbd5e1"/>
           </g>
         </g>
 
-        <g id="girl" transform="translate(34, 0)">
+        <!-- ==================== CHICA (origen local: pies en x=0, y=0) ==================== -->
+        <g id="girl-group" transform="translate(196, 186)">
+          <!-- Cabello largo ondulado trasero color castaño rojizo/burdeo oscuro -->
           <g id="girl-hair-back">
-            <rect x="-22" y="-42" width="44" height="86" rx="12" fill="#5a262c" />
+            <rect x="-22" y="-76" width="44" height="50" fill="#5e2329"/>
+            <rect x="-25" y="-54" width="50" height="30" fill="#4f1c22"/>
+            <rect x="-27" y="-36" width="54" height="12" fill="#45161c"/>
           </g>
+
+          <!-- Piernas: jeans celestes claros rasgados + zapatillas blancas -->
           <g id="girl-legs">
-            <rect x="-11" y="24" width="9" height="24" fill="#93c5fd" />
-            <rect x="2" y="24" width="9" height="24" fill="#93c5fd" />
-            <rect x="-12" y="45" width="11" height="6" fill="#f8fafc" />
-            <rect x="1" y="45" width="11" height="6" fill="#f8fafc" />
+            <rect x="-11" y="-26" width="22" height="20" fill="#a8d5e5"/>
+            <rect x="-1" y="-21" width="2" height="15" fill="#7eb4c7"/>
+            <!-- Rasgaduras en rodillas -->
+            <rect x="-9" y="-17" width="5" height="4" fill="#f0c5b0"/>
+            <rect x="4" y="-17" width="5" height="4" fill="#f0c5b0"/>
+            <!-- Zapatillas blancas -->
+            <rect x="-13" y="-6" width="12" height="6" fill="#9ca3af"/>
+            <rect x="-12" y="-6" width="10" height="4" fill="#ffffff"/>
+            <rect x="1" y="-6" width="12" height="6" fill="#9ca3af"/>
+            <rect x="2" y="-6" width="10" height="4" fill="#ffffff"/>
           </g>
-          <g id="girl-arm-l" transform="translate(-15, 4)">
-            <rect x="-6" y="0" width="6" height="22" fill="#e8b89a" />
-          </g>
-          <g id="girl-arm-r" transform="translate(15, 4)">
-            <rect x="0" y="0" width="6" height="22" fill="#e8b89a" />
-          </g>
+
+          <!-- Torso: top sin mangas rosa pastel + collar dorado con dije de corazón -->
           <g id="girl-torso">
-            <rect x="-14" y="0" width="28" height="26" rx="3" fill="#f5d0c5" />
-            <path d="M-5 0 L0 10 L5 0" fill="none" stroke="#facc15" stroke-width="2" />
+            <rect x="-11" y="-44" width="22" height="19" fill="#f7d6d8"/>
+            <rect x="-10" y="-48" width="3" height="5" fill="#f7d6d8"/>
+            <rect x="7" y="-48" width="3" height="5" fill="#f7d6d8"/>
+            <!-- Collar dorado con dije de corazón -->
+            <rect x="-5" y="-48" width="2" height="8" fill="#facc15"/>
+            <rect x="3" y="-48" width="2" height="8" fill="#facc15"/>
+            <rect x="-4" y="-40" width="8" height="2" fill="#facc15"/>
+            <rect x="-3" y="-38" width="2" height="2" fill="#fde047"/>
+            <rect x="1" y="-38" width="2" height="2" fill="#fde047"/>
+            <rect x="-2" y="-36" width="4" height="2" fill="#fde047"/>
           </g>
-          <g id="girl-head" transform="translate(0, -18)">
-            <rect x="-17" y="-22" width="34" height="35" rx="6" fill="#e8b89a" />
-            <rect x="-18" y="-34" width="36" height="16" rx="8" fill="#5a262c" />
-            <rect x="-13" y="-12" width="6" height="3" fill="#451a1f" />
-            <rect x="7" y="-12" width="6" height="3" fill="#451a1f" />
-            <g id="girl-eyes">
-              <rect x="-12" y="-6" width="6" height="5" fill="#292524" />
-              <rect x="6" y="-6" width="6" height="5" fill="#292524" />
+
+          <!-- Brazo izquierdo (interno, hacia el centro) -->
+          <g id="girl-arm-l">
+            <rect x="-17" y="-46" width="6" height="21" fill="#f2c4ae"/>
+          </g>
+
+          <!-- Brazo derecho (externo) -->
+          <g id="girl-arm-r">
+            <rect x="11" y="-46" width="6" height="21" fill="#f2c4ae"/>
+          </g>
+
+          <!-- Cabeza -->
+          <g id="girl-head">
+            <!-- Rostro piel clara cálida -->
+            <rect x="-16" y="-76" width="32" height="28" fill="#f2c6b3"/>
+            <rect x="-14" y="-50" width="28" height="2" fill="#dda893"/>
+
+            <!-- Rubor rosado suave -->
+            <g id="girl-blush" opacity="0.55">
+              <rect x="-14" y="-59" width="6" height="3" fill="#f472b6"/>
+              <rect x="8" y="-59" width="6" height="3" fill="#f472b6"/>
             </g>
-            <rect x="-14" y="0" width="5" height="3" fill="#fda4af" />
-            <rect x="9" y="0" width="5" height="3" fill="#fda4af" />
-            <rect x="-3" y="4" width="6" height="2" fill="#b4695a" />
+
+            <!-- Ojos abiertos -->
+            <g id="girl-eyes-open" opacity="1">
+              <rect x="-12" y="-66" width="8" height="6" fill="#ffffff"/>
+              <rect x="-10" y="-66" width="6" height="6" fill="#5e3a24"/>
+              <rect x="-10" y="-66" width="2" height="2" fill="#ffffff"/>
+              <rect x="-13" y="-67" width="9" height="2" fill="#24140e"/>
+
+              <rect x="4" y="-66" width="8" height="6" fill="#ffffff"/>
+              <rect x="4" y="-66" width="6" height="6" fill="#5e3a24"/>
+              <rect x="4" y="-66" width="2" height="2" fill="#ffffff"/>
+              <rect x="4" y="-67" width="9" height="2" fill="#24140e"/>
+            </g>
+            <!-- Ojos parpadeo -->
+            <g id="girl-eyes-blink" opacity="0">
+              <rect x="-12" y="-63" width="8" height="2" fill="#24140e"/>
+              <rect x="4" y="-63" width="8" height="2" fill="#24140e"/>
+            </g>
+            <!-- Ojos felices -->
+            <g id="girl-eyes-happy" opacity="0">
+              <rect x="-12" y="-64" width="8" height="2" fill="#24140e"/>
+              <rect x="-10" y="-66" width="4" height="2" fill="#24140e"/>
+              <rect x="4" y="-64" width="8" height="2" fill="#24140e"/>
+              <rect x="6" y="-66" width="4" height="2" fill="#24140e"/>
+            </g>
+
+            <!-- Boquita -->
+            <rect x="-2" y="-55" width="4" height="2" fill="#c77d75"/>
+
+            <!-- Cabello superior con raya al medio y brillos -->
+            <rect x="-17" y="-88" width="34" height="12" fill="#6b2930"/>
+            <rect x="-13" y="-92" width="26" height="4" fill="#6b2930"/>
+            <rect x="-1" y="-92" width="2" height="12" fill="#4f1c22"/>
+            <rect x="-11" y="-85" width="6" height="2" fill="#913d46"/>
+            <rect x="5" y="-85" width="6" height="2" fill="#913d46"/>
+            <!-- Mechones laterales -->
+            <rect x="-21" y="-77" width="6" height="52" fill="#6b2930"/>
+            <rect x="15" y="-77" width="6" height="52" fill="#6b2930"/>
           </g>
         </g>
-      </g>
-    </svg>
-  </div>
 
-  <div class="controls">
-    <button class="active" data-mode="idle">Reposo</button>
-    <button data-mode="hold">Agarrarse la manito</button>
-    <button data-mode="hug">Abrazarse</button>
-    <button data-mode="kiss">Besarse</button>
-    <button class="scene" data-sky="#dfe8f5">Día</button>
-    <button class="scene" data-sky="#fdba74">Atardecer</button>
-    <button class="scene" data-sky="#0f172a">Noche</button>
-  </div>
+        <!-- Detalle pixel-art de manitos entrelazadas en x=160, y=156 -->
+        <g id="held-hands" transform="translate(160, 156)" opacity="0">
+          <rect x="-6" y="-2" width="6" height="5" fill="#b0826c"/>
+          <rect x="0" y="-2" width="6" height="5" fill="#f2c4ae"/>
+          <rect x="-2" y="-3" width="4" height="2" fill="#ff3b7c"/>
+        </g>
+
+        <!-- Corazones flotantes pixel-art (controlados por JS) -->
+        <g id="hearts-layer"></g>
+      </svg>
+    </section>
+
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Acciones">
+      <button type="button" class="btn-action active" data-action="idle">
+        <span class="text-base">😊</span>
+        <span>Reposo</span>
+      </button>
+      <button type="button" class="btn-action" data-action="hold">
+        <span class="text-base">🤝</span>
+        <span>Agarrarse la manito</span>
+      </button>
+      <button type="button" class="btn-action" data-action="hug">
+        <span class="text-base">🤗</span>
+        <span>Abrazarse</span>
+      </button>
+      <button type="button" class="btn-action" data-action="kiss">
+        <span class="text-base">😘</span>
+        <span>Besarse</span>
+      </button>
+    </nav>
+  </main>
 
   <script>
-    const modes = {
-      idle: { bx: -34, gx: 34, bHead: 0, gHead: 0, bArmL: 0, bArmR: 0, gArmL: 0, gArmR: 0, closed: false },
-      hold: { bx: -24, gx: 24, bHead: -4, gHead: 4, bArmL: 0, bArmR: -42, gArmL: 42, gArmR: 0, closed: false },
-      hug:  { bx: -14, gx: 14, bHead: -8, gHead: 8, bArmL: 35, bArmR: -75, gArmL: 75, gArmR: -35, closed: true },
-      kiss: { bx: -11, gx: 11, bHead: 10, gHead: -10, bArmL: 10, bArmR: -30, gArmL: 30, gArmR: -10, closed: true }
-    };
-    let current = { ...modes.idle };
-    let target = modes.idle;
-    const lerp = (a, b, t) => a + (b - a) * t;
+    (function () {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const statusText = document.getElementById('status-text');
+      const actionBtns = document.querySelectorAll('.btn-action');
+      const themeBtns = document.querySelectorAll('.theme-btn');
 
-    const boy = document.getElementById("boy");
-    const girl = document.getElementById("girl");
-    const boyHead = document.getElementById("boy-head");
-    const girlHead = document.getElementById("girl-head");
-    const bArmL = document.getElementById("boy-arm-l");
-    const bArmR = document.getElementById("boy-arm-r");
-    const gArmL = document.getElementById("girl-arm-l");
-    const gArmR = document.getElementById("girl-arm-r");
-    const boyEyes = document.getElementById("boy-eyes");
-    const girlEyes = document.getElementById("girl-eyes");
-    const hearts = document.getElementById("hearts");
-    const sky = document.getElementById("sky");
+      // Referencias SVG
+      const boyGroup = document.getElementById('boy-group');
+      const girlGroup = document.getElementById('girl-group');
+      const boyShadow = document.getElementById('boy-shadow');
+      const girlShadow = document.getElementById('girl-shadow');
 
-    document.querySelectorAll("button[data-mode]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("button[data-mode]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        target = modes[btn.dataset.mode];
-        spawnHeart();
-      });
-    });
+      const boyHead = document.getElementById('boy-head');
+      const girlHead = document.getElementById('girl-head');
+      const boyArmL = document.getElementById('boy-arm-l');
+      const boyArmR = document.getElementById('boy-arm-r');
+      const girlArmL = document.getElementById('girl-arm-l');
+      const girlArmR = document.getElementById('girl-arm-r');
 
-    document.querySelectorAll("button.scene").forEach(btn => {
-      btn.addEventListener("click", () => { sky.setAttribute("fill", btn.dataset.sky); });
-    });
+      const boyBlush = document.getElementById('boy-blush');
+      const girlBlush = document.getElementById('girl-blush');
+      const boyEyesOpen = document.getElementById('boy-eyes-open');
+      const boyEyesBlink = document.getElementById('boy-eyes-blink');
+      const boyEyesHappy = document.getElementById('boy-eyes-happy');
+      const girlEyesOpen = document.getElementById('girl-eyes-open');
+      const girlEyesBlink = document.getElementById('girl-eyes-blink');
+      const girlEyesHappy = document.getElementById('girl-eyes-happy');
 
-    function spawnHeart() {
-      const h = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      h.textContent = "♥";
-      h.setAttribute("x", 154 + (Math.random() * 24 - 12));
-      h.setAttribute("y", 72);
-      h.setAttribute("fill", "#ff5c8a");
-      h.setAttribute("font-size", "16");
-      hearts.appendChild(h);
-      let y = 72, op = 1;
-      const step = () => {
-        y -= 1.2; op -= 0.025;
-        h.setAttribute("y", y); h.setAttribute("opacity", Math.max(0, op));
-        if (op > 0) requestAnimationFrame(step); else h.remove();
+      const heldHands = document.getElementById('held-hands');
+      const heartsLayer = document.getElementById('hearts-layer');
+
+      const labels = {
+        idle: 'Reposo • Centrados en pantalla',
+        hold: 'Agarrarse la manito • Tomados de la mano',
+        hug: 'Abrazarse • Abrazo tierno en el centro',
+        kiss: 'Besarse • Besito con corazones'
       };
-      requestAnimationFrame(step);
-    }
 
-    function loop(t) {
-      const bob = Math.sin(t / 320) * 2;
-      current.bx = lerp(current.bx, target.bx, 0.12);
-      current.gx = lerp(current.gx, target.gx, 0.12);
-      current.bHead = lerp(current.bHead, target.bHead, 0.12);
-      current.gHead = lerp(current.gHead, target.gHead, 0.12);
-      current.bArmL = lerp(current.bArmL, target.bArmL, 0.12);
-      current.bArmR = lerp(current.bArmR, target.bArmR, 0.12);
-      current.gArmL = lerp(current.gArmL, target.gArmL, 0.12);
-      current.gArmR = lerp(current.gArmR, target.gArmR, 0.12);
+      // Posiciones objetivo exactas y seguras dentro de viewBox="0 0 320 220"
+      const poses = {
+        idle: {
+          boyX: 124, girlX: 196,
+          boyHeadRot: 0, girlHeadRot: 0,
+          boyArmL: 0, boyArmR: 0,
+          girlArmL: 0, girlArmR: 0,
+          boyBlush: 0.2, girlBlush: 0.55,
+          happyEyes: false, heldOpacity: 0, swayAmp: 0
+        },
+        hold: {
+          boyX: 136, girlX: 184,
+          boyHeadRot: 0, girlHeadRot: 0,
+          boyArmL: 0, boyArmR: -55,
+          girlArmL: 55, girlArmR: 0,
+          boyBlush: 0.5, girlBlush: 0.78,
+          happyEyes: true, heldOpacity: 1, swayAmp: 1.5
+        },
+        hug: {
+          boyX: 147, girlX: 173,
+          boyHeadRot: 5, girlHeadRot: -5,
+          boyArmL: -18, boyArmR: -80,
+          girlArmL: 80, girlArmR: 18,
+          boyBlush: 0.85, girlBlush: 0.9,
+          happyEyes: true, heldOpacity: 0, swayAmp: 2.2
+        },
+        kiss: {
+          boyX: 146, girlX: 174,
+          boyHeadRot: 9, girlHeadRot: -9,
+          boyArmL: -10, boyArmR: -65,
+          girlArmL: 65, girlArmR: 10,
+          boyBlush: 1, girlBlush: 1,
+          happyEyes: true, heldOpacity: 0, swayAmp: 1.0
+        }
+      };
 
-      boy.setAttribute("transform", `translate(${current.bx.toFixed(1)}, ${bob.toFixed(1)})`);
-      girl.setAttribute("transform", `translate(${current.gx.toFixed(1)}, ${(-bob).toFixed(1)})`);
-      boyHead.setAttribute("transform", `translate(0, -18) rotate(${current.bHead.toFixed(1)} 0 0)`);
-      girlHead.setAttribute("transform", `translate(0, -18) rotate(${current.gHead.toFixed(1)} 0 0)`);
-      bArmL.setAttribute("transform", `translate(-16, 4) rotate(${current.bArmL.toFixed(1)} 6 0)`);
-      bArmR.setAttribute("transform", `translate(16, 4) rotate(${current.bArmR.toFixed(1)} 0 0)`);
-      gArmL.setAttribute("transform", `translate(-15, 4) rotate(${current.gArmL.toFixed(1)} 6 0)`);
-      gArmR.setAttribute("transform", `translate(15, 4) rotate(${current.gArmR.toFixed(1)} 0 0)`);
+      let currentState = 'idle';
+      const cur = {
+        boyX: 124, girlX: 196,
+        boyHeadRot: 0, girlHeadRot: 0,
+        boyArmL: 0, boyArmR: 0,
+        girlArmL: 0, girlArmR: 0,
+        boyBlush: 0.2, girlBlush: 0.55,
+        heldOpacity: 0
+      };
 
-      const eyeH = target.closed ? "1.5" : "5";
-      boyEyes.querySelectorAll("rect").forEach(r => r.setAttribute("height", eyeH));
-      girlEyes.querySelectorAll("rect").forEach(r => r.setAttribute("height", eyeH));
+      // Control de parpadeo
+      let boyBlinking = false;
+      let girlBlinking = false;
 
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
+      function scheduleBlink(isBoy, baseDelay) {
+        setTimeout(() => {
+          if (isBoy) {
+            boyBlinking = true;
+            setTimeout(() => { boyBlinking = false; }, 140);
+          } else {
+            girlBlinking = true;
+            setTimeout(() => { girlBlinking = false; }, 140);
+          }
+          scheduleBlink(isBoy, baseDelay);
+        }, baseDelay + Math.random() * 2000);
+      }
+      scheduleBlink(true, 2600);
+      scheduleBlink(false, 3400);
+
+      // Sistema de corazones flotantes pixel-art
+      const hearts = [];
+      let heartTimer = 0;
+
+      function spawnHeart() {
+        const g = document.createElementNS(SVG_NS, 'g');
+        const colors = ['#ff3b7c', '#f472b6', '#fb7185', '#f06595'];
+        const fill = colors[Math.floor(Math.random() * colors.length)];
+        const rects = [
+          [1, 0, 2, 2], [4, 0, 2, 2],
+          [0, 1, 7, 3], [1, 4, 5, 2], [3, 6, 1, 1]
+        ];
+        rects.forEach(([x, y, w, h]) => {
+          const r = document.createElementNS(SVG_NS, 'rect');
+          r.setAttribute('x', x);
+          r.setAttribute('y', y);
+          r.setAttribute('width', w);
+          r.setAttribute('height', h);
+          r.setAttribute('fill', fill);
+          g.appendChild(r);
+        });
+        heartsLayer.appendChild(g);
+        hearts.push({
+          el: g,
+          x: 156 + (Math.random() * 28 - 14),
+          y: currentState === 'kiss' ? 88 : 96,
+          vy: 0.45 + Math.random() * 0.35,
+          life: 0,
+          maxLife: 70 + Math.random() * 35,
+          drift: (Math.random() - 0.5) * 0.4
+        });
+      }
+
+      // Interpolación lineal suave
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 16.666, 2.5);
+        lastTime = now;
+        const t = now * 0.001;
+        const target = poses[currentState];
+        const ease = 0.14 * dt;
+
+        cur.boyX = lerp(cur.boyX, target.boyX, ease);
+        cur.girlX = lerp(cur.girlX, target.girlX, ease);
+        cur.boyHeadRot = lerp(cur.boyHeadRot, target.boyHeadRot, ease);
+        cur.girlHeadRot = lerp(cur.girlHeadRot, target.girlHeadRot, ease);
+        cur.boyArmL = lerp(cur.boyArmL, target.boyArmL, ease);
+        cur.boyArmR = lerp(cur.boyArmR, target.boyArmR, ease);
+        cur.girlArmL = lerp(cur.girlArmL, target.girlArmL, ease);
+        cur.girlArmR = lerp(cur.girlArmR, target.girlArmR, ease);
+        cur.boyBlush = lerp(cur.boyBlush, target.boyBlush, ease);
+        cur.girlBlush = lerp(cur.girlBlush, target.girlBlush, ease);
+        cur.heldOpacity = lerp(cur.heldOpacity, target.heldOpacity, ease);
+
+        // Respiración suave (±1.5px en y) y balanceo tierno
+        const breatheBoy = Math.sin(t * 2.6) * 1.5;
+        const breatheGirl = Math.sin(t * 2.6 + 0.5) * 1.5;
+        const sway = target.swayAmp ? Math.sin(t * 2.4) * target.swayAmp : 0;
+
+        // Aplicar transformaciones SVG directamente (100% seguro dentro del viewBox)
+        boyGroup.setAttribute('transform', `translate(${(cur.boyX + sway).toFixed(2)}, ${(186 + breatheBoy).toFixed(2)})`);
+        girlGroup.setAttribute('transform', `translate(${(cur.girlX + sway).toFixed(2)}, ${(186 + breatheGirl).toFixed(2)})`);
+
+        boyShadow.setAttribute('x', (cur.boyX + sway - 20).toFixed(1));
+        girlShadow.setAttribute('x', (cur.girlX + sway - 20).toFixed(1));
+
+        boyHead.setAttribute('transform', `rotate(${cur.boyHeadRot.toFixed(2)}, 0, -48)`);
+        girlHead.setAttribute('transform', `rotate(${cur.girlHeadRot.toFixed(2)}, 0, -48)`);
+
+        boyArmL.setAttribute('transform', `rotate(${cur.boyArmL.toFixed(2)}, -15, -45)`);
+        boyArmR.setAttribute('transform', `rotate(${cur.boyArmR.toFixed(2)}, 15, -45)`);
+        girlArmL.setAttribute('transform', `rotate(${cur.girlArmL.toFixed(2)}, -14, -45)`);
+        girlArmR.setAttribute('transform', `rotate(${cur.girlArmR.toFixed(2)}, 14, -45)`);
+
+        boyBlush.setAttribute('opacity', cur.boyBlush.toFixed(2));
+        girlBlush.setAttribute('opacity', cur.girlBlush.toFixed(2));
+        heldHands.setAttribute('opacity', cur.heldOpacity.toFixed(2));
+
+        // Estados de ojos
+        if (target.happyEyes) {
+          boyEyesOpen.setAttribute('opacity', '0');
+          boyEyesBlink.setAttribute('opacity', '0');
+          boyEyesHappy.setAttribute('opacity', '1');
+          girlEyesOpen.setAttribute('opacity', '0');
+          girlEyesBlink.setAttribute('opacity', '0');
+          girlEyesHappy.setAttribute('opacity', '1');
+        } else {
+          boyEyesHappy.setAttribute('opacity', '0');
+          boyEyesOpen.setAttribute('opacity', boyBlinking ? '0' : '1');
+          boyEyesBlink.setAttribute('opacity', boyBlinking ? '1' : '0');
+
+          girlEyesHappy.setAttribute('opacity', '0');
+          girlEyesOpen.setAttribute('opacity', girlBlinking ? '0' : '1');
+          girlEyesBlink.setAttribute('opacity', girlBlinking ? '1' : '0');
+        }
+
+        // Emisión y actualización de corazones flotantes
+        if (currentState !== 'idle') {
+          heartTimer += dt;
+          const interval = currentState === 'kiss' ? 18 : currentState === 'hug' ? 26 : 42;
+          if (heartTimer >= interval) {
+            heartTimer = 0;
+            spawnHeart();
+          }
+        }
+
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.life += dt;
+          h.y -= h.vy * dt;
+          h.x += h.drift * dt;
+          const p = h.life / h.maxLife;
+          const op = p < 0.2 ? p / 0.2 : Math.max(0, 1 - (p - 0.2) / 0.8);
+          h.el.setAttribute('transform', `translate(${h.x.toFixed(1)}, ${h.y.toFixed(1)})`);
+          h.el.setAttribute('opacity', op.toFixed(2));
+          if (h.life >= h.maxLife) {
+            heartsLayer.removeChild(h.el);
+            hearts.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Eventos de botones
+      actionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentState = btn.dataset.action;
+          statusText.textContent = labels[currentState] || labels.idle;
+          actionBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.body.setAttribute('data-theme', btn.dataset.themeBtn);
+          themeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      requestAnimationFrame(animate);
+    })();
   </script>
 </body>
 </html>
+```
